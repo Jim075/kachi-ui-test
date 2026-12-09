@@ -1,0 +1,4 @@
+Pillow
+python-docx
+lxml
+pypdf

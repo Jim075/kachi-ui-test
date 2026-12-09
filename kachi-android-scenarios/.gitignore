@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.DS_Store
+runs/
+scenarios-*/
+replay-*/
+rerun-path
+output-path*
+current.png
+view.png

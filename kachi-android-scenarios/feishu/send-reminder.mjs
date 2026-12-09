@@ -1,0 +1,13 @@
+const p=(await taskSpace(config.space)).page(config.page);
+const editor='[contenteditable="true"].editor-kit-container';
+const {url,body}=config;
+if (!new URL(url).pathname.startsWith('/docx/') || !body) throw Error('缺少报告链接或正文');
+const snap=await p.snapshot();
+if(!snap.includes('可以向自己发送文件或转发消息'))throw Error('未确认当前为自聊');
+if(await p.evaluate(u=>[...document.querySelectorAll('a')].some(el=>el.href.includes(u)),url))throw Error('已有对应报告');
+await p.click(editor);await p.keyboard.paste(body+' '+url);
+const draft=await p.evaluate(s=>document.querySelector(s).innerText,editor);
+if(!draft.includes(body)||!draft.includes(url))throw Error('待核对草稿');
+await p.press(editor,'Enter');
+await p.waitForSelector('a[href*="'+new URL(url).pathname.split("/").pop()+'"]',{timeout:15000});
+console.log(await p.evaluate(u=>[...document.querySelectorAll('a')].filter(e=>e.href.includes(u)&&!e.closest('[contenteditable=true]')).map(e=>[e.href,e.closest('.richTextContainer')?.innerText.slice(0,60)]),url));
